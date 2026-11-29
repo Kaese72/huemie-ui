@@ -7,6 +7,7 @@ import CapabilityDialog from './components/CapabilityDialog.vue'
 import AttributeValue from './components/AttributeValue.vue'
 import RelatedRules from './components/RelatedRules.vue'
 import DetailTabs from './components/DetailTabs.vue'
+import GroupMembership from './components/GroupMembership.vue'
 import { useRelatedRules } from './composables/useRelatedRules.js'
 
 const route = useRoute()
@@ -52,6 +53,7 @@ async function fetchDevice() {
 const tabs = computed(() => [
   { key: 'state', label: 'State' },
   { key: 'history', label: 'Trigger history' },
+  { key: 'groups', label: 'Groups', count: device.value?.['group-ids']?.length ?? null },
   {
     key: 'rules',
     label: 'Automation rules',
@@ -195,6 +197,10 @@ async function forgetDevice() {
         :loading="relatedRulesLoading"
         :error="relatedRulesError"
       />
+    </template>
+
+    <template #groups>
+      <GroupMembership kind="groups" :ids="device['group-ids'] || []" />
     </template>
 
     <template #state>

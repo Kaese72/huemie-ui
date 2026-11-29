@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import CapabilityDialog from './components/CapabilityDialog.vue'
 import RelatedRules from './components/RelatedRules.vue'
 import DetailTabs from './components/DetailTabs.vue'
+import GroupMembership from './components/GroupMembership.vue'
 import { useRelatedRules } from './composables/useRelatedRules.js'
 
 const route = useRoute()
@@ -46,6 +47,7 @@ watch(activeTab, (tab) => {
 const tabs = computed(() => [
 	{ key: 'state', label: 'State' },
 	{ key: 'history', label: 'Trigger history' },
+	{ key: 'devices', label: 'Devices', count: group.value?.['device-ids']?.length ?? null },
 	{
 		key: 'rules',
 		label: 'Automation rules',
@@ -125,6 +127,10 @@ function triggerCapability(argumentValues) {
 				:loading="relatedRulesLoading"
 				:error="relatedRulesError"
 			/>
+		</template>
+
+		<template #devices>
+			<GroupMembership kind="devices" :ids="group['device-ids'] || []" />
 		</template>
 
 		<template #state>
