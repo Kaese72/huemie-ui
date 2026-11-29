@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import CapabilityDialog from './components/CapabilityDialog.vue'
 import AttributeValue from './components/AttributeValue.vue'
 import RelatedRules from './components/RelatedRules.vue'
+import DetailTabs from './components/DetailTabs.vue'
 import { useRelatedRules } from './composables/useRelatedRules.js'
 
 const route = useRoute()
@@ -47,9 +48,17 @@ async function fetchDevice() {
   }
 }
 
-function selectTab(tab) {
-  router.push({ name: 'DeviceDetail', params: { id: route.params.id, tab } })
-}
+// DetailTabs keeps the active tab in the :tab route param.
+const tabs = computed(() => [
+  { key: 'state', label: 'State' },
+  { key: 'history', label: 'Trigger history' },
+  {
+    key: 'rules',
+    label: 'Automation rules',
+    count: relatedRulesLoading.value || relatedRulesError.value ? null : relatedRules.value.length,
+    hidden: !relatedRulesAvailable.value,
+  },
+])
 
 function openCapabilityDialog(capability) {
   selectedCapability.value = capability
@@ -177,15 +186,8 @@ async function forgetDevice() {
       <span><strong>Last updated</strong> {{ device.updated || 'Unknown' }}</span>
     </div>
 
-    <div class="tabs">
-      <button class="tab" :class="{ active: activeTab === 'state' }" @click="selectTab('state')">State</button>
-      <button class="tab" :class="{ active: activeTab === 'history' }" @click="selectTab('history')">Trigger history</button>
-      <button v-if="relatedRulesAvailable" class="tab" :class="{ active: activeTab === 'rules' }" @click="selectTab('rules')">
-        Automation rules<template v-if="!relatedRulesLoading && !relatedRulesError"> ({{ relatedRules.length }})</template>
-      </button>
-    </div>
-
-    <div v-if="activeTab === 'rules' && relatedRulesAvailable">
+    <DetailTabs :tabs="tabs" label="Device">
+    <template #rules>
       <RelatedRules
         kind="device"
         :target-id="device.id"
@@ -193,9 +195,9 @@ async function forgetDevice() {
         :loading="relatedRulesLoading"
         :error="relatedRulesError"
       />
-    </div>
+    </template>
 
-    <div v-if="activeTab === 'state'">
+    <template #state>
       <div v-if="device.attributes && device.attributes.length">
         <h3 class="section-title">Attributes</h3>
         <table class="data-table">
@@ -247,9 +249,9 @@ async function forgetDevice() {
           </button>
         </div>
       </div>
-    </div>
+    </template>
 
-    <div v-if="activeTab === 'history'">
+    <template #history>
       <p v-if="!triggerAudits.length" class="empty">No capability triggers recorded yet.</p>
       <table v-else class="data-table">
         <thead>
@@ -273,7 +275,8 @@ async function forgetDevice() {
           </tr>
         </tbody>
       </table>
-    </div>
+    </template>
+    </DetailTabs>
 
     <div class="detail-footer">
       <button class="btn btn-danger btn-sm" @click="forgetDevice">Forget device</button>

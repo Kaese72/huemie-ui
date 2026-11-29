@@ -5,6 +5,8 @@ import axios from 'axios'
 import ConditionNode from './components/ConditionNode.vue'
 import IdPicker from './components/IdPicker.vue'
 import ChoiceDialog from './components/ChoiceDialog.vue'
+import DetailTabs from './components/DetailTabs.vue'
+import RuleTriggerLog from './components/RuleTriggerLog.vue'
 import { copyRule, hasTargetIds, hasMissingTargetIds, takePendingDraft } from './composables/useRuleBlueprint.js'
 import { localTimezone } from './composables/useTimezones.js'
 import { useConditionDrag, applySwap, applyMoveToSlot } from './composables/useConditionDrag.js'
@@ -16,6 +18,14 @@ const emit = defineEmits(['created', 'updated', 'deleted'])
 // The same view creates rules (route RuleNew) and edits existing ones (route RuleDetail).
 // A new rule only exists locally until the first save, which POSTs everything at once.
 const isNew = computed(() => route.name === 'RuleNew')
+
+// The editor is kept mounted so unsaved edits survive a look at the trigger
+// log; the log refetches every time it is opened. A new rule has no log, so
+// it shows the editor alone (DetailTabs hides a strip of one).
+const ruleTabs = computed(() => [
+  { key: 'rule', label: 'Rule', keep: true },
+  { key: 'trigger-log', label: 'Trigger log', hidden: isNew.value },
+])
 
 const rule = ref(null)
 const error = ref(null)
@@ -387,6 +397,9 @@ function removeAction(index) {
       <span><strong>ID</strong> <span class="mono">{{ rule.id }}</span></span>
     </div>
 
+    <DetailTabs :tabs="ruleTabs" label="Rule">
+    <template #rule>
+
     <!-- ── Basic fields ── -->
     <section class="section">
       <div class="field-row">
@@ -522,6 +535,12 @@ function removeAction(index) {
         </div>
       </div>
     </section>
+
+    </template>
+    <template #trigger-log>
+      <RuleTriggerLog :rule-id="rule.id" />
+    </template>
+    </DetailTabs>
 
   </div>
 

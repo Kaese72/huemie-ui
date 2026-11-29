@@ -66,7 +66,9 @@ const routes = [
     component: RuleTable,
     children: [
       { path: 'new', name: 'RuleNew', component: RuleDetail },
-      { path: ':id', name: 'RuleDetail', component: RuleDetail },
+      // :tab is optional (DetailTabs shows the first tab without it), so
+      // existing /rules/:id links keep working.
+      { path: ':id/:tab?', name: 'RuleDetail', component: RuleDetail },
     ]
   },
   {

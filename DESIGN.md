@@ -192,6 +192,14 @@ the values stand out.
 - **Tabs** (State / Capabilities / …): pill tabs. Active is `--text` on
   `--ink` 7%, and the others are `--muted`. They are the same as the nav
   links.
+  - Build them with **`DetailTabs`**, not by hand. It keeps the active tab
+    in the `:tab` route param (so it can be linked to and survives a
+    reload), handles arrow-key navigation, and hides the strip when only
+    one tab is visible.
+  - The first tab is what the item *is* (State, Rule). Secondary views
+    such as history, logs and related items go in later tabs, out of the
+    way.
+  - A count goes after the label in brackets: "Automation rules (3)".
 - **Content sections:** `.panel-subtitle` headings and `.details` key/value
   lists.
   - Attribute values use the cell rules from section 4.
@@ -229,6 +237,15 @@ actions.
     `∧` / `∨` symbol, and turn green on hover.
 - **Actions:** each action row starts with an outbound arrow icon in
   `--warm`, matching outbound = amber.
+- **Trigger log** (`RuleTriggerLog`, the rule's second tab): one row per
+  time the rule was triggered, newest first.
+  - Outcome badges: "Matched" is `.badge-green` (its conditions held), "No
+    match" and "Postponed" (a cooldown) are `.badge-neutral`. No match is
+    normal, not an error, so it is never red. A failed action is
+    `.badge-danger`.
+  - Actions sent use the amber outbound arrow.
+  - An evaluation expands to show the device states its conditions read and
+    the actions it sent.
 
 ## 7. Mobile view (`/mobile/*`)
 

@@ -4,6 +4,7 @@ import axios from 'axios'
 import { useRoute, useRouter } from 'vue-router'
 import CapabilityDialog from './components/CapabilityDialog.vue'
 import RelatedRules from './components/RelatedRules.vue'
+import DetailTabs from './components/DetailTabs.vue'
 import { useRelatedRules } from './composables/useRelatedRules.js'
 
 const route = useRoute()
@@ -41,9 +42,17 @@ watch(activeTab, (tab) => {
 	if (tab === 'history' && triggerAudits.value.length === 0) refreshAudits()
 })
 
-function selectTab(tab) {
-	router.push({ name: 'GroupDetail', params: { id: route.params.id, tab } })
-}
+// DetailTabs keeps the active tab in the :tab route param.
+const tabs = computed(() => [
+	{ key: 'state', label: 'State' },
+	{ key: 'history', label: 'Trigger history' },
+	{
+		key: 'rules',
+		label: 'Automation rules',
+		count: relatedRulesLoading.value || relatedRulesError.value ? null : relatedRules.value.length,
+		hidden: !relatedRulesAvailable.value,
+	},
+])
 
 function openCapabilityDialog(capability) {
 	selectedCapability.value = capability
@@ -107,15 +116,8 @@ function triggerCapability(argumentValues) {
 			<span><strong>Last updated</strong> {{ group.updated || 'Unknown' }}</span>
 		</div>
 
-		<div class="tabs">
-			<button class="tab" :class="{ active: activeTab === 'state' }" @click="selectTab('state')">State</button>
-			<button class="tab" :class="{ active: activeTab === 'history' }" @click="selectTab('history')">Trigger history</button>
-			<button v-if="relatedRulesAvailable" class="tab" :class="{ active: activeTab === 'rules' }" @click="selectTab('rules')">
-				Automation rules<template v-if="!relatedRulesLoading && !relatedRulesError"> ({{ relatedRules.length }})</template>
-			</button>
-		</div>
-
-		<div v-if="activeTab === 'rules' && relatedRulesAvailable">
+		<DetailTabs :tabs="tabs" label="Group">
+		<template #rules>
 			<RelatedRules
 				kind="group"
 				:target-id="group.id"
@@ -123,9 +125,9 @@ function triggerCapability(argumentValues) {
 				:loading="relatedRulesLoading"
 				:error="relatedRulesError"
 			/>
-		</div>
+		</template>
 
-		<div v-if="activeTab === 'state'">
+		<template #state>
 			<div v-if="group.capabilities && group.capabilities.length">
 				<h3 class="section-title">Capabilities</h3>
 				<div class="capabilities">
@@ -142,9 +144,9 @@ function triggerCapability(argumentValues) {
 				</div>
 			</div>
 			<p v-else class="empty">No capabilities.</p>
-		</div>
+		</template>
 
-		<div v-if="activeTab === 'history'">
+		<template #history>
 			<p v-if="!triggerAudits.length" class="empty">No capability triggers recorded yet.</p>
 			<table v-else class="data-table">
 				<thead>
@@ -168,7 +170,8 @@ function triggerCapability(argumentValues) {
 					</tr>
 				</tbody>
 			</table>
-		</div>
+		</template>
+		</DetailTabs>
 
 		<div class="detail-footer">
 			<button class="btn btn-danger btn-sm" @click="forgetGroup">Forget group</button>
