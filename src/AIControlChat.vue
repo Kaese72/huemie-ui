@@ -1,11 +1,11 @@
 <script setup>
 import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import axios from 'axios'
 import { followConversation } from './composables/useConversationStream.js'
 
+const emit = defineEmits(['updated', 'deleted'])
 const route = useRoute()
-const router = useRouter()
 
 const conversation = ref(null)
 const entries = ref([])
@@ -34,6 +34,26 @@ async function fetchConversation(id) {
   conversation.value = response.data
 }
 
+// The table's Status/Turn/Updated columns change whenever initiative moves,
+// but the entry stream doesn't carry the conversation's status itself, so
+// re-fetch the conversation and hand it to the table. Debounced so the
+// burst of entries replayed on connect costs one request, not one per turn.
+let refreshTimer = null
+function scheduleTableUpdate() {
+  clearTimeout(refreshTimer)
+  const id = route.params.id
+  refreshTimer = setTimeout(async () => {
+    try {
+      await fetchConversation(id)
+      if (conversation.value && String(conversation.value.id) === String(route.params.id)) {
+        emit('updated', conversation.value)
+      }
+    } catch {
+      // Best-effort -- the table catches up on its next fetch.
+    }
+  }, 300)
+}
+
 async function scrollToBottom() {
   await nextTick()
   const el = messagesRef.value
@@ -45,8 +65,10 @@ function onEntry(entry) {
   scrollToBottom()
   if (entry.type === 'USER_INPUT') {
     agentHasInitiative.value = true
+    scheduleTableUpdate()
   } else if (entry.type === 'AGENT_INITIATIVE_RELEASED' || entry.type === 'USER_STOP') {
     agentHasInitiative.value = false
+    scheduleTableUpdate()
   }
 }
 
@@ -76,6 +98,7 @@ async function connect(id) {
 watch(() => route.params.id, (id) => { if (id) connect(id) }, { immediate: true })
 
 onBeforeUnmount(() => {
+  clearTimeout(refreshTimer)
   abortController?.abort()
 })
 
@@ -112,7 +135,7 @@ async function forgetConversation() {
   if (!confirm(`Forget conversation "${conversation.value?.name}"? This cannot be undone.`)) return
   try {
     await axios.post(`/chatbot-service/v0/conversations/${route.params.id}/forget`)
-    router.push({ name: 'AIControl' })
+    emit('deleted', route.params.id)
   } catch (err) {
     sendError.value = err
   }

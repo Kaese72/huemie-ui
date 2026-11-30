@@ -10,6 +10,7 @@ import DetailTabs from './components/DetailTabs.vue'
 import GroupMembership from './components/GroupMembership.vue'
 import { useRelatedRules } from './composables/useRelatedRules.js'
 
+const emit = defineEmits(['updated'])
 const route = useRoute()
 const router = useRouter()
 const device = ref(null)
@@ -114,6 +115,7 @@ async function saveName(name) {
   try {
     const response = await axios.patch(`/device-store/v0/devices/${device.value.id}`, { name })
     device.value = response.data
+    emit('updated', response.data)
     editingName.value = false
   } catch (err) {
     error.value = err

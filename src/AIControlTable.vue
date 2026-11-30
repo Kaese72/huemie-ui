@@ -45,7 +45,25 @@ const {
   onColumnFilterClear,
   onSortChange,
   loading,
+  refresh,
 } = useTableList({ fetchPage })
+
+async function onConversationCreated(created) {
+  // Pagination/total count shift when a conversation is added, so refetch rather than pushing locally.
+  await refresh()
+  router.push({ name: 'AIControlChat', params: { id: created.id } })
+}
+
+function onConversationUpdated(updated) {
+  const idx = conversations.value.findIndex(c => c.id === updated.id)
+  if (idx !== -1) conversations.value.splice(idx, 1, updated)
+}
+
+function onConversationDeleted() {
+  router.push({ name: 'AIControl' })
+  // Pagination/total count shift when a conversation disappears, so refetch rather than filtering locally.
+  refresh()
+}
 
 // Per the AI Control design: with zero conversations - and no filter
 // narrowing them there - go straight to the "start a new chat" flow rather
@@ -127,7 +145,7 @@ const showDetail = computed(() => selectedId.value != null)
         </template>
       </TableShell>
       <DetailOverlay v-if="showDetail">
-        <router-view />
+        <router-view @created="onConversationCreated" @updated="onConversationUpdated" @deleted="onConversationDeleted" />
       </DetailOverlay>
     </div>
   </div>

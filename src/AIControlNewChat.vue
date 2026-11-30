@@ -1,9 +1,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import axios from 'axios'
 
-const router = useRouter()
+const emit = defineEmits(['created'])
 
 const loadingStatus = ref(true)
 const apiKeyConfigured = ref(false)
@@ -58,7 +57,7 @@ async function startConversation() {
   creating.value = true
   try {
     const response = await axios.post('/chatbot-service/v0/conversations/new', { query: query.value })
-    router.push({ name: 'AIControlChat', params: { id: response.data.id } })
+    emit('created', response.data)
   } catch (err) {
     createError.value = err
   } finally {

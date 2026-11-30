@@ -94,6 +94,13 @@ function getAttributeTooltip(device, attributeName) {
   return `Value: ${value}\nUpdated: ${updated}`
 }
 
+// Swap the saved device into the current page in place (no refetch, so the
+// user keeps their page/scroll position), mirroring RuleTable's onRuleUpdated.
+function onDeviceUpdated(updated) {
+  const idx = devices.value.findIndex(d => d.id === updated.id)
+  if (idx !== -1) devices.value.splice(idx, 1, updated)
+}
+
 function onDeviceForgotten(event) {
   const forgottenId = event?.detail?.id
   if (forgottenId == null) {
@@ -266,7 +273,7 @@ const selectedId = computed(() => route.params.id)
         </template>
       </TableShell>
       <DetailOverlay v-if="selectedId">
-        <router-view />
+        <router-view @updated="onDeviceUpdated" />
       </DetailOverlay>
     </div>
   </div>

@@ -4,6 +4,7 @@ import { ref, onMounted, watch } from 'vue'
 import axios from 'axios'
 import { useRoute } from 'vue-router'
 
+const emit = defineEmits(['updated'])
 const route = useRoute()
 const adapter = ref(null)
 const configurations = ref([])
@@ -109,6 +110,7 @@ async function syncAdapter() {
   try {
     await axios.post(`/adapter-attendant/v1/adapters/${route.params.id}/sync`)
     await fetchAdapter()
+    if (adapter.value) emit('updated', adapter.value)
   } catch (err) {
     error.value = err
   } finally {
@@ -133,6 +135,7 @@ async function updateImageTag() {
       imageTag: newImageTag.value
     })
     adapter.value = response.data
+    emit('updated', response.data)
     showImageTagDialog.value = false
   } catch (err) {
     error.value = err

@@ -55,6 +55,12 @@ const {
   refresh,
 } = useTableList({ fetchPage })
 
+// Swap the saved adapter into the current page in place, mirroring RuleTable's onRuleUpdated.
+function onAdapterUpdated(updated) {
+  const idx = adapters.value.findIndex(a => a.id === updated.id)
+  if (idx !== -1) adapters.value.splice(idx, 1, updated)
+}
+
 async function createAdapter() {
   if (!newAdapter.value.name || !newAdapter.value.imageName || !newAdapter.value.imageTag) {
     return
@@ -141,7 +147,7 @@ const selectedId = computed(() => route.params.id)
         <template #cell-synced="{ row }"><span v-if="row.synced">{{ row.synced }}</span><span v-else class="na">Not deployed</span></template>
       </TableShell>
       <DetailOverlay v-if="selectedId">
-        <router-view />
+        <router-view @updated="onAdapterUpdated" />
       </DetailOverlay>
     </div>
 
