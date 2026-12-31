@@ -25,8 +25,8 @@ watch(() => [props.capability, props.show], () => {
 
 function initializeArgumentValues() {
   const values = {}
-  if (props.capability['argument-specs']) {
-    props.capability['argument-specs'].forEach(spec => {
+  if (props.capability.argumentSpecs) {
+    props.capability.argumentSpecs.forEach(spec => {
       if (spec.boolean) {
         values[spec.name] = spec.boolean.default ?? false
       } else if (spec.numeric) {
@@ -40,7 +40,7 @@ function initializeArgumentValues() {
 }
 
 const hasArguments = computed(() => {
-  return props.capability['argument-specs'] && props.capability['argument-specs'].length > 0
+  return props.capability.argumentSpecs && props.capability.argumentSpecs.length > 0
 })
 
 function close() {
@@ -77,7 +77,7 @@ function getArgumentType(spec) {
 
           <div v-else class="arguments-form">
             <div
-              v-for="spec in capability['argument-specs']"
+              v-for="spec in capability.argumentSpecs"
               :key="spec.name"
               class="field"
             >

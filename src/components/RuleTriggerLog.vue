@@ -23,18 +23,18 @@ const FILTERS = {
   matched: {
     label: 'Matched',
     filters: [
-      { field: 'outcome-type', operator: 'in', value: 'evaluated' },
+      { field: 'outcome.type', operator: 'in', value: 'evaluated' },
       { field: 'result', operator: 'bool-eq', value: 'true' },
     ],
   },
   'no-match': {
     label: 'No match',
     filters: [
-      { field: 'outcome-type', operator: 'in', value: 'evaluated' },
+      { field: 'outcome.type', operator: 'in', value: 'evaluated' },
       { field: 'result', operator: 'bool-eq', value: 'false' },
     ],
   },
-  postponed: { label: 'Postponed', filters: [{ field: 'outcome-type', operator: 'in', value: 'cooldown' }] },
+  postponed: { label: 'Postponed', filters: [{ field: 'outcome.type', operator: 'in', value: 'cooldown' }] },
 }
 
 const filter = ref('all')
@@ -54,7 +54,7 @@ async function load({ append = false } = {}) {
     const params = { limit: PAGE_SIZE, offset: append ? entries.value.length : 0 }
     const filters = FILTERS[filter.value].filters
     if (filters.length) params.filters = JSON.stringify(filters)
-    const response = await axios.get(`/ittt-orchestrator/v0/rules/${props.ruleId}/trigger-log`, { params })
+    const response = await axios.get(`/service/ittt-orchestrator/v0/rules/${props.ruleId}/trigger-log`, { params })
     if (mine !== generation) return
     const page = response.data || []
     entries.value = append ? [...entries.value, ...page] : page
@@ -109,7 +109,7 @@ function stateRows(entry) {
     for (const attribute of device.attributes || []) {
       rows.push({ key: `${device.id}/${attribute.name}`, deviceId: device.id, name: attribute.name, value: attributeValue(attribute) })
     }
-    for (const name of device['missing-attributes'] || []) {
+    for (const name of device.missingAttributes || []) {
       rows.push({ key: `${device.id}/${name}`, deviceId: device.id, name, value: null, missing: true })
     }
   }
@@ -117,11 +117,11 @@ function stateRows(entry) {
 }
 
 function attributeValue(attribute) {
-  if (attribute['string-state'] !== undefined && attribute['string-state'] !== null && attribute['string-state'] !== '') {
-    return attribute['string-state']
+  if (attribute.stringState !== undefined && attribute.stringState !== null && attribute.stringState !== '') {
+    return attribute.stringState
   }
-  if (attribute['boolean-state'] !== undefined && attribute['boolean-state'] !== null) return attribute['boolean-state']
-  if (attribute['numeric-state'] !== undefined && attribute['numeric-state'] !== null) return attribute['numeric-state']
+  if (attribute.booleanState !== undefined && attribute.booleanState !== null) return attribute.booleanState
+  if (attribute.numericState !== undefined && attribute.numericState !== null) return attribute.numericState
   return null
 }
 
@@ -185,14 +185,14 @@ function formatArgs(args) {
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
               </button>
             </td>
-            <td class="muted nowrap">{{ formatTime(entry['created-at']) }}</td>
+            <td class="muted nowrap">{{ formatTime(entry.createdAt) }}</td>
             <td>
               {{ TRIGGER_LABELS[entry.trigger?.type] || entry.trigger?.type }}
               <router-link
-                v-if="entry.trigger?.['device-id'] != null"
+                v-if="entry.trigger?.deviceId != null"
                 class="mono"
-                :to="{ name: 'DeviceDetail', params: { id: entry.trigger['device-id'], tab: 'state' } }"
-              >device {{ entry.trigger['device-id'] }}</router-link>
+                :to="{ name: 'DeviceDetail', params: { id: entry.trigger.deviceId, tab: 'state' } }"
+              >device {{ entry.trigger.deviceId }}</router-link>
             </td>
             <td>
               <span class="outcome">
@@ -208,7 +208,7 @@ function formatArgs(args) {
                 </template>
                 <template v-else-if="entry.outcome?.type === 'cooldown'">
                   <span class="badge badge-neutral">Postponed</span>
-                  <span class="muted">until {{ formatTime(entry.outcome['cooldown-until']) }}</span>
+                  <span class="muted">until {{ formatTime(entry.outcome.cooldownUntil) }}</span>
                 </template>
               </span>
             </td>
@@ -219,7 +219,7 @@ function formatArgs(args) {
             <td colspan="3">
               <div class="entry-details">
                 <p class="detail-line">
-                  <strong>Evaluated at</strong> {{ formatTime(entry.outcome['evaluated-at']) }}
+                  <strong>Evaluated at</strong> {{ formatTime(entry.outcome.evaluatedAt) }}
                 </p>
                 <p v-if="!entry.outcome.result && entry.outcome.reason" class="detail-line">
                   <strong>Reason</strong> <span class="muted">{{ entry.outcome.reason }}</span>

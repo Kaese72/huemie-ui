@@ -25,7 +25,7 @@ function usage(rule) {
   const id = String(props.targetId)
   const actionType = props.kind === 'device' ? 'device-capability' : 'group-capability'
   const inActions = (rule.actions || []).some(a => a.type === actionType && String(a.id) === id)
-  const inConditions = props.kind === 'device' && treeReferencesDevice(rule['condition-tree'], id)
+  const inConditions = props.kind === 'device' && treeReferencesDevice(rule.conditionTree, id)
   if (inConditions && inActions) return 'Conditions and actions'
   if (inConditions) return 'Conditions'
   if (inActions) return 'Actions'

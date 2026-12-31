@@ -17,7 +17,7 @@ const emit = defineEmits(['update:modelValue'])
 const RESULT_LIMIT = 25
 const SEARCH_DEBOUNCE_MS = 200
 
-const endpoint = computed(() => `/device-store/v0/${props.kind}s`)
+const endpoint = computed(() => `/service/device-store/v0/${props.kind}s`)
 const kindLabel = computed(() => props.kind === 'group' ? 'group' : 'device')
 
 // The field has a fixed width and cuts long names off, so the tooltip shows

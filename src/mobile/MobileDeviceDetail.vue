@@ -14,11 +14,11 @@ const { title } = useMobileTitle()
 
 onMounted(async () => {
   try {
-    const response = await axios.get(`/device-store/v0/devices/${route.params.id}`)
+    const response = await axios.get(`/service/device-store/v0/devices/${route.params.id}`)
     device.value = response.data
     const label = device.value.name
-      || device.value.attributes?.find(a => a.name === 'description')?.['string-state']
-      || device.value['bridge-identifier']
+      || device.value.attributes?.find(a => a.name === 'description')?.stringState
+      || device.value.bridgeIdentifier
     title.value = label
   } catch (err) {
     error.value = err
@@ -37,7 +37,7 @@ function closeDialog() {
 
 function triggerCapability(argumentValues) {
   if (!device.value || !selectedCapability.value) return
-  axios.post(`/device-store/v0/devices/${device.value.id}/capabilities/${selectedCapability.value.name}`, argumentValues)
+  axios.post(`/service/device-store/v0/devices/${device.value.id}/capabilities/${selectedCapability.value.name}`, argumentValues)
     .then(() => closeDialog())
     .catch(err => console.error('Error triggering capability:', err))
 }

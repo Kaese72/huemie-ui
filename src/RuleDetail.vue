@@ -43,7 +43,7 @@ function currentRuleState() {
   return {
     name: editName.value,
     enabled: editEnabled.value,
-    'condition-tree': editConditionTree.value,
+    'conditionTree': editConditionTree.value,
     actions: actions.value,
   }
 }
@@ -214,10 +214,10 @@ async function evaluateRule() {
   try {
     // An unsaved rule has nothing stored to evaluate, so test the tree being edited instead.
     const res = isNew.value
-      ? await axios.post('/ittt-orchestrator/v0/evaluate', {
-          rule: { name: editName.value, enabled: editEnabled.value, 'condition-tree': editConditionTree.value },
+      ? await axios.post('/service/ittt-orchestrator/v0/evaluate', {
+          rule: { name: editName.value, enabled: editEnabled.value, 'conditionTree': editConditionTree.value },
         })
-      : await axios.get(`/ittt-orchestrator/v0/rules/${rule.value.id}/evaluate`)
+      : await axios.get(`/service/ittt-orchestrator/v0/rules/${rule.value.id}/evaluate`)
     evalResult.value = res.data
   } catch (err) {
     error.value = err
@@ -260,7 +260,7 @@ async function fetchRule() {
   }
   if (!route.params.id) return
   try {
-    const res = await axios.get(`/ittt-orchestrator/v0/rules/${route.params.id}`)
+    const res = await axios.get(`/service/ittt-orchestrator/v0/rules/${route.params.id}`)
     applyRule(res.data)
   } catch (err) {
     error.value = err
@@ -275,8 +275,8 @@ function applyRule(data) {
   historySnapshot = SNAP_EMPTY
   undoStack.value = []
   suppressNextHistory()
-  editConditionTree.value = data['condition-tree']
-    ? JSON.parse(JSON.stringify(data['condition-tree']))
+  editConditionTree.value = data.conditionTree
+    ? JSON.parse(JSON.stringify(data.conditionTree))
     : null
   actions.value = data.actions ? JSON.parse(JSON.stringify(data.actions)) : []
 }
@@ -295,16 +295,16 @@ async function saveRule() {
   const body = {
     name: editName.value,
     enabled: editEnabled.value,
-    'condition-tree': editConditionTree.value ?? undefined,
+    'conditionTree': editConditionTree.value ?? undefined,
     actions: actions.value.map(({ type, id, capability, args }) => ({ type, id, capability, args })),
   }
   try {
     if (isNew.value) {
-      const res = await axios.post('/ittt-orchestrator/v0/rules', body)
+      const res = await axios.post('/service/ittt-orchestrator/v0/rules', body)
       emit('created', res.data)
       return
     }
-    const res = await axios.put(`/ittt-orchestrator/v0/rules/${rule.value.id}`, body)
+    const res = await axios.put(`/service/ittt-orchestrator/v0/rules/${rule.value.id}`, body)
     applyRule(res.data)
     emit('updated', res.data)
   } catch (err) {
@@ -318,7 +318,7 @@ async function deleteRule() {
   if (!rule.value) return
   if (!confirm(`Delete rule "${rule.value.name}"?`)) return
   try {
-    await axios.delete(`/ittt-orchestrator/v0/rules/${rule.value.id}`)
+    await axios.delete(`/service/ittt-orchestrator/v0/rules/${rule.value.id}`)
     emit('deleted', rule.value.id)
   } catch (err) {
     error.value = err
@@ -412,13 +412,13 @@ function removeAction(index) {
       </div>
       <div v-if="!isNew" class="field-row">
         <span class="field-label">Next occurrence</span>
-        <span class="field-value">{{ rule['next-occurence'] ? new Date(rule['next-occurence']).toLocaleString(undefined, { timeZoneName: 'short' }) : '—' }}</span>
+        <span class="field-value">{{ rule.nextOccurrence ? new Date(rule.nextOccurrence).toLocaleString(undefined, { timeZoneName: 'short' }) : '—' }}</span>
       </div>
-      <div v-if="rule['cooldown-until']" class="field-row">
+      <div v-if="rule.cooldownUntil" class="field-row">
         <span class="field-label">Cooldown until</span>
         <span class="field-value">
-          {{ new Date(rule['cooldown-until']).toLocaleString(undefined, { timeZoneName: 'short' }) }}
-          <span v-if="new Date(rule['cooldown-until']) > new Date()" class="badge badge-neutral">Cooling down</span>
+          {{ new Date(rule.cooldownUntil).toLocaleString(undefined, { timeZoneName: 'short' }) }}
+          <span v-if="new Date(rule.cooldownUntil) > new Date()" class="badge badge-neutral">Cooling down</span>
         </span>
       </div>
     </section>
@@ -459,7 +459,7 @@ function removeAction(index) {
           {{ evalResult.result ? 'Matches' : 'No match' }}
         </span>
         <span v-if="!evalResult.result && evalResult.reason" class="eval-reason">{{ evalResult.reason }}</span>
-        <span v-if="evalResult['next-occurrence']" class="eval-next">Next: {{ new Date(evalResult['next-occurrence']).toLocaleString(undefined, { timeZoneName: 'short' }) }}</span>
+        <span v-if="evalResult.nextOccurrence" class="eval-next">Next: {{ new Date(evalResult.nextOccurrence).toLocaleString(undefined, { timeZoneName: 'short' }) }}</span>
       </span>
     </div>
 

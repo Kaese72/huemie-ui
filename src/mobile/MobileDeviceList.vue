@@ -10,7 +10,7 @@ const { title } = useMobileTitle()
 onMounted(async () => {
   title.value = 'Devices'
   try {
-    const response = await axios.get('/device-store/v0/devices')
+    const response = await axios.get('/service/device-store/v0/devices')
     devices.value = response.data
   } catch (err) {
     error.value = err
@@ -18,7 +18,7 @@ onMounted(async () => {
 })
 
 function getLabel(device) {
-  return device.name || (device.attributes?.find(a => a.name === 'description')?.['string-state'] ?? device['bridge-identifier'])
+  return device.name || (device.attributes?.find(a => a.name === 'description')?.stringState ?? device.bridgeIdentifier)
 }
 </script>
 

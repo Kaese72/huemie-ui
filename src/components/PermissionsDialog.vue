@@ -2,7 +2,7 @@
 import { ref, watch, computed, onBeforeUnmount } from 'vue'
 import axios from 'axios'
 
-// user is the row from GET /authentication-service/v0/users - it carries
+// user is the row from GET /service/authentication/v0/users - it carries
 // `permissions: { admin, resources: { code: { view, modify } } }` (see
 // authentication/restmodels.UserResponse). The parent owns that object (it
 // lives in its users list), so once we emit 'updated' with the server's
@@ -19,7 +19,7 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'updated'])
 
-const RESOURCES_URL = '/authentication-service/v0/permissions/resources'
+const RESOURCES_URL = '/service/authentication/v0/permissions/resources'
 const LEVELS = [
   { value: 'none', label: 'None' },
   { value: 'view', label: 'View' },
@@ -83,7 +83,7 @@ async function selectLevel(code, level) {
   rowState.value[code] = { saving: true, justSaved: false, error: null }
   try {
     const response = await axios.put(
-      `/authentication-service/v0/users/${props.user.id}/permissions/${code}`,
+      `/service/authentication/v0/users/${props.user.id}/permissions/${code}`,
       { view: level === 'view' || level === 'modify', modify: level === 'modify' }
     )
     rowState.value[code] = { saving: false, justSaved: true, error: null }
@@ -102,7 +102,7 @@ async function toggleAdmin() {
   adminSaving.value = true
   adminError.value = null
   try {
-    const response = await axios.put(`/authentication-service/v0/users/${props.user.id}/admin`, {
+    const response = await axios.put(`/service/authentication/v0/users/${props.user.id}/admin`, {
       admin: !isTargetAdmin.value,
     })
     adminJustSaved.value = true

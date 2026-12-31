@@ -17,7 +17,7 @@ function load(id) {
   }
   if (loadedFor === id) return
   loadedFor = id
-  axios.get(`/authentication-service/v0/users/${id}`)
+  axios.get(`/service/authentication/v0/users/${id}`)
     .then(response => { if (loadedFor === id) user.value = response.data })
     .catch(() => {})
 }

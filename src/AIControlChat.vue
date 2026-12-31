@@ -30,7 +30,7 @@ const inProgress = computed(() => agentHasInitiative.value)
 const canSend = computed(() => conversation.value && !inProgress.value && !sending.value)
 
 async function fetchConversation(id) {
-  const response = await axios.get(`/chatbot-service/v0/conversations/${id}`)
+  const response = await axios.get(`/service/chatbot/v0/conversations/${id}`)
   conversation.value = response.data
 }
 
@@ -107,7 +107,7 @@ async function sendInput() {
   sendError.value = null
   sending.value = true
   try {
-    await axios.post(`/chatbot-service/v0/conversations/${route.params.id}/input`, { query: query.value })
+    await axios.post(`/service/chatbot/v0/conversations/${route.params.id}/input`, { query: query.value })
     // The USER_INPUT entry this produces arrives shortly via the stream too
     // and would set the same value -- set it here as well so the input box
     // disables immediately rather than waiting on that round trip.
@@ -122,7 +122,7 @@ async function sendInput() {
 
 async function stopConversation() {
   try {
-    await axios.post(`/chatbot-service/v0/conversations/${route.params.id}/terminate`)
+    await axios.post(`/service/chatbot/v0/conversations/${route.params.id}/terminate`)
   } catch {
     // Best-effort -- the next SSE update reflects whatever actually happened.
   }
@@ -134,7 +134,7 @@ async function forgetConversation() {
   // initiative, not while the agent is still working on it.
   if (!confirm(`Forget conversation "${conversation.value?.name}"? This cannot be undone.`)) return
   try {
-    await axios.post(`/chatbot-service/v0/conversations/${route.params.id}/forget`)
+    await axios.post(`/service/chatbot/v0/conversations/${route.params.id}/forget`)
     emit('deleted', route.params.id)
   } catch (err) {
     sendError.value = err
@@ -148,20 +148,20 @@ async function forgetConversation() {
 function toolLabel(entry) {
   switch (entry.type) {
     case 'AGENT_DEVICE_CAPABILITY_TRIGGER_CALL': {
-      const c = entry['device-capability-trigger-call']
-      return `Triggered "${c.capability}" on device ${c['device-id']}`
+      const c = entry.deviceCapabilityTriggerCall
+      return `Triggered "${c.capability}" on device ${c.deviceId}`
     }
     case 'AGENT_DEVICE_CAPABILITY_TRIGGER_RESPONSE': {
-      const r = entry['device-capability-trigger-response']
-      return `↳ ${r.success ? 'Succeeded' : `Failed: ${r['error-message'] ?? 'unknown error'}`}`
+      const r = entry.deviceCapabilityTriggerResponse
+      return `↳ ${r.success ? 'Succeeded' : `Failed: ${r.errorMessage ?? 'unknown error'}`}`
     }
     case 'AGENT_GROUP_CAPABILITY_TRIGGER_CALL': {
-      const c = entry['group-capability-trigger-call']
-      return `Triggered "${c.capability}" on group ${c['group-id']}`
+      const c = entry.groupCapabilityTriggerCall
+      return `Triggered "${c.capability}" on group ${c.groupId}`
     }
     case 'AGENT_GROUP_CAPABILITY_TRIGGER_RESPONSE': {
-      const r = entry['group-capability-trigger-response']
-      return `↳ ${r.success ? 'Succeeded' : `Failed: ${r['error-message'] ?? 'unknown error'}`}`
+      const r = entry.groupCapabilityTriggerResponse
+      return `↳ ${r.success ? 'Succeeded' : `Failed: ${r.errorMessage ?? 'unknown error'}`}`
     }
     default:
       return ''
@@ -171,7 +171,7 @@ function toolLabel(entry) {
 const isToolEntry = (type) => type.includes('CAPABILITY_TRIGGER')
 
 // Tracks which generic tool calls' responses are currently expanded, keyed
-// by tool-use-id (shared between the *_CALL and *_RESPONSE entry of a pair).
+// by toolUseId (shared between the *_CALL and *_RESPONSE entry of a pair).
 // Collapsed (the default - nothing in this Set) renders no box at all, so it
 // takes up no space; expanding one inserts the box in its natural place in
 // the message flow, pushing later entries down rather than overlaying them.
@@ -216,29 +216,29 @@ function formatToolOutput(output) {
     <template v-else>
       <div class="messages" ref="messagesRef">
         <template v-for="entry in entries" :key="entry.id">
-          <div v-if="entry.type === 'USER_INPUT'" class="bubble user">{{ entry['user-input'].text }}</div>
-          <div v-else-if="entry.type === 'AGENT_MESSAGE'" class="bubble agent">{{ entry['agent-message'].text }}</div>
-          <div v-else-if="entry.type === 'AGENT_ERROR'" class="alert alert-error agent-error">{{ entry['agent-error'].message }}</div>
+          <div v-if="entry.type === 'USER_INPUT'" class="bubble user">{{ entry.userInput.text }}</div>
+          <div v-else-if="entry.type === 'AGENT_MESSAGE'" class="bubble agent">{{ entry.agentMessage.text }}</div>
+          <div v-else-if="entry.type === 'AGENT_ERROR'" class="alert alert-error agent-error">{{ entry.agentError.message }}</div>
           <div v-else-if="entry.type === 'USER_STOP'" class="system-note">Conversation stopped</div>
           <div v-else-if="entry.type === 'AGENT_GENERIC_TOOL_CALL'" class="tool-note tool-call-row">
             <button
               class="expand-toggle"
-              @click="toggleGenericToolResult(entry['generic-tool-call']['tool-use-id'])"
+              @click="toggleGenericToolResult(entry.genericToolCall.toolUseId)"
             >
               <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" /></svg>
-              Called {{ entry['generic-tool-call']['tool-name'] }}
+              Called {{ entry.genericToolCall.toolName }}
               <span
                 class="expand-arrow"
-                :class="{ open: expandedGenericToolResults.has(entry['generic-tool-call']['tool-use-id']) }"
+                :class="{ open: expandedGenericToolResults.has(entry.genericToolCall.toolUseId) }"
               >▾</span>
             </button>
           </div>
           <div
-            v-else-if="entry.type === 'AGENT_GENERIC_TOOL_RESPONSE' && expandedGenericToolResults.has(entry['generic-tool-response']['tool-use-id'])"
+            v-else-if="entry.type === 'AGENT_GENERIC_TOOL_RESPONSE' && expandedGenericToolResults.has(entry.genericToolResponse.toolUseId)"
             class="tool-result-box"
-            :class="{ error: entry['generic-tool-response']['is-error'] }"
+            :class="{ error: entry.genericToolResponse.isError }"
           >
-            <pre>{{ formatToolOutput(entry['generic-tool-response'].output) }}</pre>
+            <pre>{{ formatToolOutput(entry.genericToolResponse.output) }}</pre>
           </div>
           <div v-else-if="isToolEntry(entry.type)" class="tool-note">
             <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" /></svg>

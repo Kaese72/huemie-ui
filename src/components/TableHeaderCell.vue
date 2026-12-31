@@ -31,9 +31,9 @@ const emit = defineEmits(['sort-change', 'filter-apply', 'filter-clear', 'min-wi
 const DEBOUNCE_MS = 400
 
 const TYPE_OPTIONS = [
-  { type: 'boolean', statKey: 'n-boolean', label: 'Boolean' },
-  { type: 'numeric', statKey: 'n-numeric', label: 'Numeric' },
-  { type: 'text', statKey: 'n-text', label: 'Text' },
+  { type: 'boolean', statKey: 'nBoolean', label: 'Boolean' },
+  { type: 'numeric', statKey: 'nNumeric', label: 'Numeric' },
+  { type: 'text', statKey: 'nText', label: 'Text' },
 ]
 
 const NUMERIC_OPERATORS = [

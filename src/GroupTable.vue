@@ -19,7 +19,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/device-store/v0/groups', { params })
+  const response = await axios.get('/service/device-store/v0/groups', { params })
   const totalHeader = response.headers['x-total-count']
   return {
     rows: response.data,

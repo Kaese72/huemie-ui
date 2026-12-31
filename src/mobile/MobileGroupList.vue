@@ -10,7 +10,7 @@ const { title } = useMobileTitle()
 onMounted(async () => {
   title.value = 'Groups'
   try {
-    const response = await axios.get('/device-store/v0/groups')
+    const response = await axios.get('/service/device-store/v0/groups')
     groups.value = response.data
   } catch (err) {
     error.value = err

@@ -294,8 +294,8 @@ function removeOr()   { update({ or:  null }) }
         <template v-if="isDeviceType">
           <span class="field-label">cooldown</span>
           <input type="number" min="0" placeholder="none"
-            :value="node.condition['cooldown-seconds'] ?? ''"
-            @input="updateCondition({ 'cooldown-seconds': parseInt($event.target.value) > 0 ? parseInt($event.target.value) : undefined })"
+            :value="node.condition.cooldownSeconds ?? ''"
+            @input="updateCondition({ cooldownSeconds: parseInt($event.target.value) > 0 ? parseInt($event.target.value) : undefined })"
             class="cooldown-input" />
           <span class="field-label">s</span>
         </template>

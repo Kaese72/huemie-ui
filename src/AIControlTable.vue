@@ -22,7 +22,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/chatbot-service/v0/conversations', { params })
+  const response = await axios.get('/service/chatbot/v0/conversations', { params })
   const rows = response.data?.conversations ?? []
   const totalHeader = response.headers['x-total-count']
   return { rows, total: totalHeader != null ? parseInt(totalHeader, 10) : rows.length }

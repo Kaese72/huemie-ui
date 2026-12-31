@@ -7,10 +7,10 @@ import { useAuth } from './useAuth.js'
 const LIMIT = 200
 
 // useRelatedRules fetches the automation rules that involve one device or
-// group, using ittt-orchestrator's related-devices / related-groups filter
+// group, using ittt-orchestrator's relatedDevices / relatedGroups filter
 // (the IDs it derives from each rule's conditions and actions).
 //
-// `field` is 'related-devices' or 'related-groups'; `idSource` is a getter
+// `field` is 'relatedDevices' or 'relatedGroups'; `idSource` is a getter
 // for the device/group ID. It fetches immediately and again whenever the ID
 // changes, i.e. when the detail page opens, not when a tab is selected.
 // Without view access to automation rules nothing is fetched and
@@ -33,7 +33,7 @@ export function useRelatedRules(field, idSource) {
     const seq = ++requestSeq
     loading.value = true
     try {
-      const response = await axios.get('/ittt-orchestrator/v0/rules', {
+      const response = await axios.get('/service/ittt-orchestrator/v0/rules', {
         params: {
           limit: LIMIT,
           filters: JSON.stringify([{ field, operator: 'in', value: String(id) }]),

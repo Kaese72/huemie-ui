@@ -28,7 +28,7 @@ async function fetchDevices(ids) {
   const found = new Map()
   for (let i = 0; i < ids.length; i += DEVICE_PAGE_LIMIT) {
     const chunk = ids.slice(i, i + DEVICE_PAGE_LIMIT)
-    const response = await axios.get('/device-store/v0/devices', {
+    const response = await axios.get('/service/device-store/v0/devices', {
       params: {
         limit: chunk.length,
         filters: JSON.stringify([{ field: 'id', operator: 'in', value: chunk.join(',') }]),
@@ -44,7 +44,7 @@ async function fetchDevices(ids) {
 async function fetchGroups(ids) {
   return Promise.all(ids.map(async id => {
     try {
-      const response = await axios.get(`/device-store/v0/groups/${id}`)
+      const response = await axios.get(`/service/device-store/v0/groups/${id}`)
       return response.data
     } catch (err) {
       if (err.response?.status === 404) return { id, missing: true }
@@ -106,7 +106,7 @@ function detailRoute(row) {
             <router-link v-else :to="detailRoute(row)">{{ row.name || '(unnamed)' }}</router-link>
           </td>
           <td class="mono">{{ row.id }}</td>
-          <td class="mono muted">{{ row['bridge-identifier'] || '' }}</td>
+          <td class="mono muted">{{ row.bridgeIdentifier || '' }}</td>
         </tr>
       </tbody>
     </table>

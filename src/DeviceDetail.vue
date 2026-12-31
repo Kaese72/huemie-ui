@@ -29,7 +29,7 @@ const {
   loading: relatedRulesLoading,
   error: relatedRulesError,
   available: relatedRulesAvailable,
-} = useRelatedRules('related-devices', () => route.params.id)
+} = useRelatedRules('relatedDevices', () => route.params.id)
 
 onMounted(fetchDevice)
 watch(() => route.params.id, fetchDevice)
@@ -40,7 +40,7 @@ watch(activeTab, (tab) => {
 async function fetchDevice() {
   if (!route.params.id) return
   try {
-    const response = await axios.get(`/device-store/v0/devices/${route.params.id}`)
+    const response = await axios.get(`/service/device-store/v0/devices/${route.params.id}`)
     device.value = response.data
     triggerAudits.value = []
     error.value = null
@@ -54,7 +54,7 @@ async function fetchDevice() {
 const tabs = computed(() => [
   { key: 'state', label: 'State' },
   { key: 'history', label: 'Trigger history' },
-  { key: 'groups', label: 'Groups', count: device.value?.['group-ids']?.length ?? null },
+  { key: 'groups', label: 'Groups', count: device.value?.groupIds?.length ?? null },
   {
     key: 'rules',
     label: 'Automation rules',
@@ -76,7 +76,7 @@ function closeDialog() {
 async function refreshAudits() {
   if (!route.params.id) return
   try {
-    const response = await axios.get(`/device-store/v0/devices/${route.params.id}/capability-trigger-audits`)
+    const response = await axios.get(`/service/device-store/v0/devices/${route.params.id}/capability-trigger-audits`)
     triggerAudits.value = response.data || []
   } catch (err) {
     console.error('Error fetching trigger audits:', err)
@@ -87,7 +87,7 @@ function triggerCapability(argumentValues) {
   if (!device.value || !selectedCapability.value) return;
 
   axios.post(
-    `/device-store/v0/devices/${device.value.id}/capabilities/${selectedCapability.value.name}`,
+    `/service/device-store/v0/devices/${device.value.id}/capabilities/${selectedCapability.value.name}`,
     argumentValues
   )
     .then(() => {
@@ -113,7 +113,7 @@ async function saveName(name) {
   if (!device.value) return
   savingName.value = true
   try {
-    const response = await axios.patch(`/device-store/v0/devices/${device.value.id}`, { name })
+    const response = await axios.patch(`/service/device-store/v0/devices/${device.value.id}`, { name })
     device.value = response.data
     emit('updated', response.data)
     editingName.value = false
@@ -125,21 +125,21 @@ async function saveName(name) {
 }
 
 function setAttributeAsName(attribute) {
-  const value = attribute['string-state']
+  const value = attribute.stringState
   if (value === undefined || value === null || value === '') return
   saveName(value)
 }
 
 function extractAttributeValue(attribute) {
   if (!attribute) return 'Unknown'
-  if (attribute['string-state'] !== undefined && attribute['string-state'] !== null && attribute['string-state'] !== '') {
-    return attribute['string-state']
+  if (attribute.stringState !== undefined && attribute.stringState !== null && attribute.stringState !== '') {
+    return attribute.stringState
   }
-  if (attribute['boolean-state'] !== undefined && attribute['boolean-state'] !== null) {
-    return attribute['boolean-state']
+  if (attribute.booleanState !== undefined && attribute.booleanState !== null) {
+    return attribute.booleanState
   }
-  if (attribute['numeric-state'] !== undefined && attribute['numeric-state'] !== null) {
-    return attribute['numeric-state']
+  if (attribute.numericState !== undefined && attribute.numericState !== null) {
+    return attribute.numericState
   }
   return 'Unknown'
 }
@@ -150,7 +150,7 @@ async function forgetDevice() {
   if (!accepted) return
 
   try {
-    await axios.delete(`/device-store/v0/devices/${device.value.id}`)
+    await axios.delete(`/service/device-store/v0/devices/${device.value.id}`)
     window.dispatchEvent(new CustomEvent('device-forgotten', { detail: { id: device.value.id } }))
     await router.push({ name: 'Devices' })
   } catch (err) {
@@ -186,7 +186,7 @@ async function forgetDevice() {
     </div>
     <div class="detail-meta">
       <span><strong>ID</strong> <span class="mono">{{ device.id }}</span></span>
-      <span><strong>Bridge identifier</strong> <span class="mono">{{ device['bridge-identifier'] }}</span></span>
+      <span><strong>Bridge identifier</strong> <span class="mono">{{ device.bridgeIdentifier }}</span></span>
       <span><strong>Last updated</strong> {{ device.updated || 'Unknown' }}</span>
     </div>
 
@@ -202,7 +202,7 @@ async function forgetDevice() {
     </template>
 
     <template #groups>
-      <GroupMembership kind="groups" :ids="device['group-ids'] || []" />
+      <GroupMembership kind="groups" :ids="device.groupIds || []" />
     </template>
 
     <template #state>
@@ -222,14 +222,14 @@ async function forgetDevice() {
               <td>{{ attribute.name }}</td>
               <td>
                 <span class="value">
-                  <span v-if="attribute['boolean-state'] === true" class="lit-dot" />
+                  <span v-if="attribute.booleanState === true" class="lit-dot" />
                   <AttributeValue :value="extractAttributeValue(attribute)" />
                 </span>
               </td>
               <td class="muted">{{ attribute.updated || 'Unknown' }}</td>
               <td class="actions">
                 <button
-                  v-if="attribute['string-state']"
+                  v-if="attribute.stringState"
                   class="btn btn-ghost btn-sm"
                   :disabled="savingName"
                   @click="setAttributeAsName(attribute)"
@@ -279,7 +279,7 @@ async function forgetDevice() {
               {{ audit.success ? 'Success' : 'Failed' }}
             </td>
             <td><code>{{ audit.arguments }}</code></td>
-            <td class="text-fail-plain">{{ audit['error-message'] || '' }}</td>
+            <td class="text-fail-plain">{{ audit.errorMessage || '' }}</td>
           </tr>
         </tbody>
       </table>

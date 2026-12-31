@@ -23,13 +23,13 @@ const {
 	loading: relatedRulesLoading,
 	error: relatedRulesError,
 	available: relatedRulesAvailable,
-} = useRelatedRules('related-groups', () => route.params.id)
+} = useRelatedRules('relatedGroups', () => route.params.id)
 
 async function fetchGroup() {
 	group.value = null;
 	error.value = null;
 	try {
-		const response = await axios.get(`/device-store/v0/groups/${route.params.id}`)
+		const response = await axios.get(`/service/device-store/v0/groups/${route.params.id}`)
 		group.value = response.data
 		triggerAudits.value = []
 	} catch (err) {
@@ -47,7 +47,7 @@ watch(activeTab, (tab) => {
 const tabs = computed(() => [
 	{ key: 'state', label: 'State' },
 	{ key: 'history', label: 'Trigger history' },
-	{ key: 'devices', label: 'Devices', count: group.value?.['device-ids']?.length ?? null },
+	{ key: 'devices', label: 'Devices', count: group.value?.deviceIds?.length ?? null },
 	{
 		key: 'rules',
 		label: 'Automation rules',
@@ -71,7 +71,7 @@ async function forgetGroup() {
 	const accepted = window.confirm(`Forget group ${group.value.id}?`)
 	if (!accepted) return
 	try {
-		await axios.delete(`/device-store/v0/groups/${group.value.id}`)
+		await axios.delete(`/service/device-store/v0/groups/${group.value.id}`)
 		window.dispatchEvent(new CustomEvent('group-forgotten', { detail: { id: group.value.id } }))
 		await router.push({ name: 'Groups' })
 	} catch (err) {
@@ -82,7 +82,7 @@ async function forgetGroup() {
 async function refreshAudits() {
 	if (!route.params.id) return
 	try {
-		const response = await axios.get(`/device-store/v0/groups/${route.params.id}/capability-trigger-audits`)
+		const response = await axios.get(`/service/device-store/v0/groups/${route.params.id}/capability-trigger-audits`)
 		triggerAudits.value = response.data || []
 	} catch (err) {
 		console.error('Error fetching trigger audits:', err)
@@ -92,7 +92,7 @@ async function refreshAudits() {
 function triggerCapability(argumentValues) {
 	if (!group.value || !selectedCapability.value) return
 	axios.post(
-		`/device-store/v0/groups/${group.value.id}/capabilities/${selectedCapability.value.name}`,
+		`/service/device-store/v0/groups/${group.value.id}/capabilities/${selectedCapability.value.name}`,
 		argumentValues
 	)
 		.then(() => {
@@ -114,7 +114,7 @@ function triggerCapability(argumentValues) {
 		</div>
 		<div class="detail-meta">
 			<span><strong>ID</strong> <span class="mono">{{ group.id }}</span></span>
-			<span><strong>Bridge identifier</strong> <span class="mono">{{ group['bridge-identifier'] }}</span></span>
+			<span><strong>Bridge identifier</strong> <span class="mono">{{ group.bridgeIdentifier }}</span></span>
 			<span><strong>Last updated</strong> {{ group.updated || 'Unknown' }}</span>
 		</div>
 
@@ -130,7 +130,7 @@ function triggerCapability(argumentValues) {
 		</template>
 
 		<template #devices>
-			<GroupMembership kind="devices" :ids="group['device-ids'] || []" />
+			<GroupMembership kind="devices" :ids="group.deviceIds || []" />
 		</template>
 
 		<template #state>
@@ -172,7 +172,7 @@ function triggerCapability(argumentValues) {
 							{{ audit.success ? 'Success' : 'Failed' }}
 						</td>
 						<td><code>{{ audit.arguments }}</code></td>
-						<td class="error-text">{{ audit['error-message'] || '' }}</td>
+						<td class="error-text">{{ audit.errorMessage || '' }}</td>
 					</tr>
 				</tbody>
 			</table>

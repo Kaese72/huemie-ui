@@ -5,16 +5,9 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 // `npm run dev` forwards the API paths to a real appliance, so the UI and the
-// APIs share an origin like they do once deployed. Keep in sync with the
-// ingress in huemie-gitops-base (appliance/base/default/ingress.yaml).
-const appliancePaths = [
-  '/authentication-service',
-  '/device-store',
-  '/ittt-orchestrator',
-  '/adapter-attendant',
-  '/chatbot-service',
-  '/cloud-connect-client',
-]
+// APIs share an origin like they do once deployed. Every API is served under
+// /service/ (see humi-docs' HTTP API conventions).
+const appliancePaths = ['/service']
 
 function applianceProxy(mode) {
   // From the environment or .env.local (not in git), see the README.

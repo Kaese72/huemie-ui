@@ -23,7 +23,7 @@ onUnmounted(() => {
 
 async function fetchStatus() {
   try {
-    const response = await axios.get('/cloud-connect-client/v0/status')
+    const response = await axios.get('/service/cloud-connect-client/v0/status')
     status.value = response.data
     error.value = null
   } catch (err) {
@@ -36,7 +36,7 @@ async function connectToCloud() {
   error.value = null
   try {
     const returnTo = `${window.location.origin}/cloud-connect/callback`
-    const response = await axios.post('/cloud-connect-client/v0/enrollment/start', { returnTo })
+    const response = await axios.post('/service/cloud-connect-client/v0/enrollment/start', { returnTo })
     window.location.href = response.data.cloudUrl
   } catch (err) {
     error.value = err.response?.data?.detail ?? err.message
@@ -50,7 +50,7 @@ async function rotateSecret() {
   rotated.value = false
   error.value = null
   try {
-    const response = await axios.post('/cloud-connect-client/v0/enrollment/rotate-secret')
+    const response = await axios.post('/service/cloud-connect-client/v0/enrollment/rotate-secret')
     status.value = response.data
     rotated.value = true
   } catch (err) {
@@ -65,7 +65,7 @@ async function disconnect() {
   resetting.value = true
   error.value = null
   try {
-    await axios.post('/cloud-connect-client/v0/enrollment/reset')
+    await axios.post('/service/cloud-connect-client/v0/enrollment/reset')
     await fetchStatus()
   } catch (err) {
     error.value = err.response?.data?.detail ?? err.message

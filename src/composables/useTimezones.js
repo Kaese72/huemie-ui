@@ -8,7 +8,7 @@ let fetchStarted = false
 export function useTimezones() {
   if (!fetchStarted) {
     fetchStarted = true
-    axios.get('/ittt-orchestrator/v0/globals/timezones')
+    axios.get('/service/ittt-orchestrator/v0/globals/timezones')
       .then(res => { timezones.value = Array.isArray(res.data) ? res.data : [] })
       .catch(err => { console.error('Failed to load timezone list from server:', err) })
   }

@@ -12,26 +12,26 @@ export function extractAttribute(device, attributeName) {
   const attribute = device.attributes.find(attr => attr.name === attributeName);
   if (!attribute) return 'Unknown';
   if (
-    attribute.hasOwnProperty('string-state') &&
-    attribute['string-state'] !== undefined &&
-    attribute['string-state'] !== null &&
-    attribute['string-state'] !== ''
+    attribute.hasOwnProperty('stringState') &&
+    attribute.stringState !== undefined &&
+    attribute.stringState !== null &&
+    attribute.stringState !== ''
   ) {
-    return attribute['string-state'];
+    return attribute.stringState;
   }
   if (
-    attribute.hasOwnProperty('boolean-state') &&
-    attribute['boolean-state'] !== undefined &&
-    attribute['boolean-state'] !== null
+    attribute.hasOwnProperty('booleanState') &&
+    attribute.booleanState !== undefined &&
+    attribute.booleanState !== null
   ) {
-    return attribute['boolean-state'];
+    return attribute.booleanState;
   }
   if (
-    attribute.hasOwnProperty('numeric-state') &&
-    attribute['numeric-state'] !== undefined &&
-    attribute['numeric-state'] !== null
+    attribute.hasOwnProperty('numericState') &&
+    attribute.numericState !== undefined &&
+    attribute.numericState !== null
   ) {
-    return attribute['numeric-state'];
+    return attribute.numericState;
   }
   return 'Unknown';
 }

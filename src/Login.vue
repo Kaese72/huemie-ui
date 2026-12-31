@@ -16,7 +16,7 @@ const cloudAvailable = ref(false)
 
 onMounted(async () => {
   try {
-    const resp = await axios.get('/authentication-service/v0/setup/status')
+    const resp = await axios.get('/service/authentication/v0/setup/status')
     userSetupNeeded.value = !resp.data.user
   } catch {
     // If the status check fails, assume setup is done

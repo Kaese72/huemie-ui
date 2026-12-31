@@ -27,7 +27,7 @@ async function fetchAdapter() {
   configurations.value = []
   newConfig.value = { key: '', value: '' }
   try {
-    const response = await axios.get(`/adapter-attendant/v1/adapters/${route.params.id}`)
+    const response = await axios.get(`/service/adapter-attendant/v1/adapters/${route.params.id}`)
     adapter.value = response.data
     error.value = null
   } catch (err) {
@@ -36,7 +36,7 @@ async function fetchAdapter() {
     return
   }
   try {
-    const configResponse = await axios.get(`/adapter-attendant/v1/adapters/${route.params.id}/arguments`)
+    const configResponse = await axios.get(`/service/adapter-attendant/v1/adapters/${route.params.id}/arguments`)
     configurations.value = configResponse.data || []
     editRows.value = configurations.value.reduce((acc, config) => {
       acc[config.id] = { key: config.configKey, value: config.configValue }
@@ -54,7 +54,7 @@ async function confirmUpdate(config) {
   if (!draft.key || !draft.value) return
   savingRows.value = { ...savingRows.value, [config.id]: true }
   try {
-    const response = await axios.patch(`/adapter-attendant/v1/adapters/${route.params.id}/arguments/${config.id}`, {
+    const response = await axios.patch(`/service/adapter-attendant/v1/adapters/${route.params.id}/arguments/${config.id}`, {
       id: config.id,
       adapterId: config.adapterId ?? adapter.id,
       configKey: draft.key,
@@ -85,7 +85,7 @@ async function addConfiguration() {
   if (!newConfig.value.key || !newConfig.value.value) return
   addingConfig.value = true
   try {
-    const response = await axios.post(`/adapter-attendant/v1/adapters/${route.params.id}/arguments`, {
+    const response = await axios.post(`/service/adapter-attendant/v1/adapters/${route.params.id}/arguments`, {
       adapterId: adapter.value?.id,
       configKey: newConfig.value.key,
       configValue: newConfig.value.value
@@ -108,7 +108,7 @@ async function syncAdapter() {
   if (!route.params.id) return
   syncingAdapter.value = true
   try {
-    await axios.post(`/adapter-attendant/v1/adapters/${route.params.id}/sync`)
+    await axios.post(`/service/adapter-attendant/v1/adapters/${route.params.id}/sync`)
     await fetchAdapter()
     if (adapter.value) emit('updated', adapter.value)
   } catch (err) {
@@ -131,7 +131,7 @@ async function updateImageTag() {
   if (!route.params.id || !newImageTag.value) return
   updatingImageTag.value = true
   try {
-    const response = await axios.post(`/adapter-attendant/v1/adapters/${route.params.id}/update`, {
+    const response = await axios.post(`/service/adapter-attendant/v1/adapters/${route.params.id}/update`, {
       imageTag: newImageTag.value
     })
     adapter.value = response.data

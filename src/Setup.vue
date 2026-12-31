@@ -18,7 +18,7 @@ async function handleSubmit() {
   error.value = ''
   loading.value = true
   try {
-    await axios.post('/authentication-service/v0/setup/user', {
+    await axios.post('/service/authentication/v0/setup/user', {
       username: username.value,
       password: password.value,
       name: name.value,

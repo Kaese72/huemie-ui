@@ -21,8 +21,8 @@ const ready = () => apiKeyConfigured.value
 
 async function fetchStatus() {
   try {
-    const response = await axios.get('/chatbot-service/v0/status')
-    apiKeyConfigured.value = response.data['api-key']
+    const response = await axios.get('/service/chatbot/v0/status')
+    apiKeyConfigured.value = response.data.apiKey
     statusError.value = null
   } catch (err) {
     statusError.value = err
@@ -38,7 +38,7 @@ async function setupApiKey() {
   apiKeyError.value = null
   settingUpApiKey.value = true
   try {
-    await axios.post('/chatbot-service/v0/api-keys', {
+    await axios.post('/service/chatbot/v0/api-keys', {
       name: apiKeyName.value,
       type: 'ANTHROPIC',
       active: true,
@@ -56,7 +56,7 @@ async function startConversation() {
   createError.value = null
   creating.value = true
   try {
-    const response = await axios.post('/chatbot-service/v0/conversations/new', { query: query.value })
+    const response = await axios.post('/service/chatbot/v0/conversations/new', { query: query.value })
     emit('created', response.data)
   } catch (err) {
     createError.value = err

@@ -56,7 +56,7 @@ export async function followConversation(conversationId, afterId, onEntry, signa
 // decides whether that's worth reconnecting over.
 async function followOnce(conversationId, afterId, onEntry, signal) {
   const { useToken } = useAuth()
-  const response = await fetch(`/chatbot-service/v0/conversations/${conversationId}/follow/${afterId}`, {
+  const response = await fetch(`/service/chatbot/v0/conversations/${conversationId}/follow/${afterId}`, {
     headers: { Authorization: `Bearer ${useToken.value}` },
     signal,
   })

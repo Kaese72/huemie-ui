@@ -14,7 +14,7 @@ const { title } = useMobileTitle()
 
 onMounted(async () => {
   try {
-    const response = await axios.get(`/device-store/v0/groups/${route.params.id}`)
+    const response = await axios.get(`/service/device-store/v0/groups/${route.params.id}`)
     group.value = response.data
     title.value = group.value.name
   } catch (err) {
@@ -34,7 +34,7 @@ function closeDialog() {
 
 function triggerCapability(argumentValues) {
   if (!group.value || !selectedCapability.value) return
-  axios.post(`/device-store/v0/groups/${group.value.id}/capabilities/${selectedCapability.value.name}`, argumentValues)
+  axios.post(`/service/device-store/v0/groups/${group.value.id}/capabilities/${selectedCapability.value.name}`, argumentValues)
     .then(() => closeDialog())
     .catch(err => console.error('Error triggering capability:', err))
 }

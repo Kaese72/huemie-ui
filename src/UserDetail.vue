@@ -56,7 +56,7 @@ async function fetchUser() {
   showPermissionsDialog.value = false
   showPasswordDialog.value = false
   try {
-    const response = await axios.get(`/authentication-service/v0/users/${route.params.id}`)
+    const response = await axios.get(`/service/authentication/v0/users/${route.params.id}`)
     user.value = response.data
     error.value = null
     resetForm()
@@ -86,7 +86,7 @@ async function saveUser() {
   saving.value = true
   saveError.value = null
   try {
-    const response = await axios.put(`/authentication-service/v0/users/${route.params.id}`, {
+    const response = await axios.put(`/service/authentication/v0/users/${route.params.id}`, {
       name: form.value.name,
       surname: form.value.surname,
       email: form.value.email || null,
@@ -105,7 +105,7 @@ async function deleteUser() {
   if (!user.value) return
   if (!confirm(`Delete user "${user.value.username}"?`)) return
   try {
-    await axios.delete(`/authentication-service/v0/users/${user.value.id}`)
+    await axios.delete(`/service/authentication/v0/users/${user.value.id}`)
     emit('deleted', user.value.id)
   } catch (err) {
     error.value = err
@@ -138,7 +138,7 @@ async function changePassword() {
   changingPassword.value = true
   passwordError.value = null
   try {
-    await axios.put('/authentication-service/v0/users/me/update-password', {
+    await axios.put('/service/authentication/v0/users/me/update-password', {
       currentPassword,
       newPassword,
     })
@@ -159,7 +159,7 @@ async function linkCloud() {
   try {
     const returnTo = `${window.location.origin}/cloud-link/callback`
     const response = await axios.post(
-      `/authentication-service/v0/users/${user.value.id}/cloud/link/start`,
+      `/service/authentication/v0/users/${user.value.id}/cloud/link/start`,
       { returnTo }
     )
     try {

@@ -33,7 +33,7 @@ onMounted(async () => {
   }
 
   try {
-    await axios.post(`/authentication-service/v0/users/${saved.userId}/cloud/link/complete`, { code, state })
+    await axios.post(`/service/authentication/v0/users/${saved.userId}/cloud/link/complete`, { code, state })
     router.replace({ name: 'UserDetail', params: { id: saved.userId } })
   } catch (err) {
     if (err.response?.status === 409) {

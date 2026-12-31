@@ -17,8 +17,8 @@ const savedId = ref(null)
 
 async function fetchApiKeys() {
   try {
-    const response = await axios.get('/chatbot-service/v0/api-keys')
-    apiKeys.value = response.data['api-keys'] ?? []
+    const response = await axios.get('/service/chatbot/v0/api-keys')
+    apiKeys.value = response.data.apiKeys ?? []
     error.value = null
   } catch (err) {
     error.value = err
@@ -47,7 +47,7 @@ async function replaceValue(key) {
   saveError.value = null
   saving.value = true
   try {
-    await axios.patch(`/chatbot-service/v0/api-keys/${key.id}`, { value: newValue.value })
+    await axios.patch(`/service/chatbot/v0/api-keys/${key.id}`, { value: newValue.value })
     editingId.value = null
     newValue.value = ''
     savedId.value = key.id

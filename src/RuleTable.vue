@@ -19,17 +19,17 @@ const columns = [
   // The device and group IDs the rule refers to (ittt-orchestrator derives
   // them from the conditions and actions); the id-list filter matches rules
   // involving any of the given IDs.
-  { key: 'related-devices', label: 'Devices', width: '110px', filter: { type: 'id-list' } },
-  { key: 'related-groups', label: 'Groups', width: '110px', filter: { type: 'id-list' } },
+  { key: 'relatedDevices', label: 'Devices', width: '110px', filter: { type: 'id-list' } },
+  { key: 'relatedGroups', label: 'Groups', width: '110px', filter: { type: 'id-list' } },
   { key: 'actions', label: 'Actions', width: '72px' },
   { key: 'cooldown', label: 'Cooldown', width: '72px' },
   // nullable: the date filter also offers "none"/"any" (is-null), i.e.
   // rules that are or aren't scheduled at all.
-  { key: 'next-occurence', label: 'Next occurrence', width: '200px', filter: { type: 'date', nullable: true, nullLabels: { none: 'not scheduled', any: 'scheduled' } } },
+  { key: 'nextOccurrence', label: 'Next occurrence', width: '200px', filter: { type: 'date', nullable: true, nullLabels: { none: 'not scheduled', any: 'scheduled' } } },
 ]
 
 function isCooldownActive(rule) {
-  return rule['cooldown-until'] && new Date(rule['cooldown-until']) > new Date()
+  return rule.cooldownUntil && new Date(rule.cooldownUntil) > new Date()
 }
 
 const selectedId = computed(() => route.params.id)
@@ -39,7 +39,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/ittt-orchestrator/v0/rules', { params })
+  const response = await axios.get('/service/ittt-orchestrator/v0/rules', { params })
   const rows = Array.isArray(response.data) ? response.data : []
   const totalHeader = response.headers['x-total-count']
   return { rows, total: totalHeader != null ? parseInt(totalHeader, 10) : rows.length }
@@ -166,23 +166,23 @@ function onRuleDeleted() {
         @resize="onResize"
       >
         <template #cell-enabled="{ row }"><BoolBadge :value="row.enabled" /></template>
-        <template #cell-related-devices="{ row }">
-          <span v-if="row['related-devices']?.length" class="mono" :title="row['related-devices'].join(', ')">{{ row['related-devices'].join(', ') }}</span>
+        <template #cell-relatedDevices="{ row }">
+          <span v-if="row.relatedDevices?.length" class="mono" :title="row.relatedDevices.join(', ')">{{ row.relatedDevices.join(', ') }}</span>
           <span v-else class="na">—</span>
         </template>
-        <template #cell-related-groups="{ row }">
-          <span v-if="row['related-groups']?.length" class="mono" :title="row['related-groups'].join(', ')">{{ row['related-groups'].join(', ') }}</span>
+        <template #cell-relatedGroups="{ row }">
+          <span v-if="row.relatedGroups?.length" class="mono" :title="row.relatedGroups.join(', ')">{{ row.relatedGroups.join(', ') }}</span>
           <span v-else class="na">—</span>
         </template>
         <template #cell-actions="{ row }">{{ row.actions?.length ?? 0 }}</template>
         <template #cell-cooldown="{ row }">
-          <span v-if="isCooldownActive(row)" class="badge badge-neutral" :title="`Cooling down until ${new Date(row['cooldown-until']).toLocaleString()}`">
-            {{ new Date(row['cooldown-until']).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) }}
+          <span v-if="isCooldownActive(row)" class="badge badge-neutral" :title="`Cooling down until ${new Date(row.cooldownUntil).toLocaleString()}`">
+            {{ new Date(row.cooldownUntil).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) }}
           </span>
           <span v-else class="na">—</span>
         </template>
-        <template #cell-next-occurence="{ row }">
-          <template v-if="row['next-occurence']">{{ new Date(row['next-occurence']).toLocaleString(undefined, { timeZoneName: 'short' }) }}</template>
+        <template #cell-nextOccurrence="{ row }">
+          <template v-if="row.nextOccurrence">{{ new Date(row.nextOccurrence).toLocaleString(undefined, { timeZoneName: 'short' }) }}</template>
           <span v-else class="na">—</span>
         </template>
         <template #empty>

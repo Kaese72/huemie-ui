@@ -12,8 +12,8 @@ import GatedButton from './GatedButton.vue'
 // Creating one requires a session that began with a local username and
 // password; listing and deleting work from any session.
 
-const TOKENS_URL = '/authentication-service/v0/users/me/api-tokens'
-const RESOURCES_URL = '/authentication-service/v0/permissions/resources'
+const TOKENS_URL = '/service/authentication/v0/users/me/api-tokens'
+const RESOURCES_URL = '/service/authentication/v0/permissions/resources'
 const LEVELS = [
   { value: 'none', label: 'None' },
   { value: 'view', label: 'View' },

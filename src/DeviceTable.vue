@@ -18,8 +18,8 @@ const router = useRouter()
 const route = useRoute()
 const knownAttributes = ['description', 'active', 'brightness', 'colorx', 'colory', 'colorct']
 
-// attributeStats maps attribute name -> { name, n-boolean, n-text, n-numeric }
-// from GET /device-store/v0/attributes/statistics, used to decide which
+// attributeStats maps attribute name -> { name, nBoolean, nText, nNumeric }
+// from GET /service/device-store/v0/attributes/statistics, used to decide which
 // types are selectable (and which is pre-selected) in each attribute's
 // filter dialog.
 const attributeStats = ref({})
@@ -43,7 +43,7 @@ const columns = [
 
 async function fetchAttributeStats() {
   try {
-    const response = await axios.get('/device-store/v0/attributes/statistics', {
+    const response = await axios.get('/service/device-store/v0/attributes/statistics', {
       params: { names: knownAttributes.join(',') }
     })
     const statsByName = {}
@@ -61,7 +61,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/device-store/v0/devices', { params })
+  const response = await axios.get('/service/device-store/v0/devices', { params })
   const totalHeader = response.headers['x-total-count']
   return {
     rows: response.data,
@@ -114,8 +114,8 @@ function handleSSEEvent(type, data) {
   if (type !== 'update') return;
   try {
     const parsed = JSON.parse(data);
-    if (parsed['device-id'] && Array.isArray(parsed.attributes)) {
-      const idx = devices.value.findIndex(d => d.id == parsed['device-id']);
+    if (parsed.deviceId && Array.isArray(parsed.attributes)) {
+      const idx = devices.value.findIndex(d => d.id == parsed.deviceId);
       if (idx !== -1) {
         const updatedDevice = { ...devices.value[idx] };
         let latestAttributeUpdated = updatedDevice.updated || null;
@@ -154,7 +154,7 @@ async function connectSSE() {
   }
   sseAbortController = new AbortController();
   try {
-    const response = await fetch('/device-store/v0/devices/events', {
+    const response = await fetch('/service/device-store/v0/devices/events', {
       headers: {
         'Authorization': `Bearer ${useToken.value}`,
         'Accept': 'text/event-stream',
@@ -215,7 +215,7 @@ onBeforeUnmount(() => {
 });
 
 function triggerCapabilityWithoutParameters(deviceId, capability) {
-  axios.post(`/device-store/v0/devices/${deviceId}/capabilities/${capability}`)
+  axios.post(`/service/device-store/v0/devices/${deviceId}/capabilities/${capability}`)
     .then(response => {
       console.log('Capability triggered successfully:', response.data);
     })

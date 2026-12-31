@@ -34,7 +34,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/authentication-service/v0/users', { params })
+  const response = await axios.get('/service/authentication/v0/users', { params })
   const rows = response.data ?? []
   const totalHeader = response.headers['x-total-count']
   return { rows, total: totalHeader != null ? parseInt(totalHeader, 10) : rows.length }
@@ -75,7 +75,7 @@ async function createUser() {
   creating.value = true
   createError.value = null
   try {
-    await axios.post('/authentication-service/v0/users', {
+    await axios.post('/service/authentication/v0/users', {
       username: newUser.value.username,
       password: newUser.value.password,
       name: newUser.value.name,

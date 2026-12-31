@@ -73,9 +73,9 @@ function localLoginRequiredReason(action) {
   return `${action} requires signing in with a username and password. Sign out and sign in again with your password to continue.`
 }
 
-const LOGIN_URL = '/authentication-service/v0/authentication/login'
-const LOGOUT_URL = '/authentication-service/v0/authentication/logout'
-const CLOUD_LOGIN_URL = '/authentication-service/v0/authentication/cloud'
+const LOGIN_URL = '/service/authentication/v0/authentication/login'
+const LOGOUT_URL = '/service/authentication/v0/authentication/logout'
+const CLOUD_LOGIN_URL = '/service/authentication/v0/authentication/cloud'
 const CLOUD_STATE_KEY = 'cloudLoginState'
 const REFRESH_INTERVAL_MS = 8 * 60 * 1000 // 8 min; use-token expires in 10 min
 
@@ -96,7 +96,7 @@ function clearToken() {
 async function attemptCookieRefresh() {
   try {
     const response = await axios.post(LOGIN_URL, {}, { withCredentials: true })
-    setToken(response.data['use-token'])
+    setToken(response.data.useToken)
     return true
   } catch {
     clearToken()
@@ -122,7 +122,7 @@ export function useAuth() {
 
   async function login(username, password) {
     const response = await axios.post(LOGIN_URL, { username, password }, { withCredentials: true })
-    setToken(response.data['use-token'])
+    setToken(response.data.useToken)
     startRefreshInterval()
   }
 
@@ -173,7 +173,7 @@ export function useAuth() {
       throw new Error('This login was not started from this browser tab. Please try again.')
     }
     const response = await axios.post(`${CLOUD_LOGIN_URL}/complete`, { code, state }, { withCredentials: true })
-    setToken(response.data['use-token'])
+    setToken(response.data.useToken)
     startRefreshInterval()
   }
 

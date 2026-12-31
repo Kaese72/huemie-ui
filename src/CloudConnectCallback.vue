@@ -17,7 +17,7 @@ onMounted(async () => {
     return
   }
   try {
-    await axios.post('/cloud-connect-client/v0/enrollment/complete', {
+    await axios.post('/service/cloud-connect-client/v0/enrollment/complete', {
       code,
       state,
       applianceId: Number(applianceId),

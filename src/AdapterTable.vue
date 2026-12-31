@@ -31,7 +31,7 @@ async function fetchPage({ offset, limit, filters, sort }) {
   const params = { offset, limit }
   if (filters) params.filters = filters
   if (sort) params.sort = sort
-  const response = await axios.get('/adapter-attendant/v1/adapters', { params })
+  const response = await axios.get('/service/adapter-attendant/v1/adapters', { params })
   const rows = response.data || []
   const totalHeader = response.headers['x-total-count']
   return { rows, total: totalHeader != null ? parseInt(totalHeader, 10) : rows.length }
@@ -67,7 +67,7 @@ async function createAdapter() {
   }
   creatingAdapter.value = true
   try {
-    const response = await axios.post('/adapter-attendant/v1/adapters', {
+    const response = await axios.post('/service/adapter-attendant/v1/adapters', {
       name: newAdapter.value.name,
       imageName: newAdapter.value.imageName,
       imageTag: newAdapter.value.imageTag

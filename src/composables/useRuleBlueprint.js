@@ -34,7 +34,7 @@ function walkTree(node, visit) {
 // hasTargetIds reports whether any condition or action refers to a device or group.
 export function hasTargetIds(rule) {
   let found = (rule.actions || []).some(a => a.id != null)
-  walkTree(rule['condition-tree'], node => {
+  walkTree(rule.conditionTree, node => {
     if (isDeviceCondition(node.condition) && node.condition.id != null) found = true
   })
   return found
@@ -43,7 +43,7 @@ export function hasTargetIds(rule) {
 // hasMissingTargetIds reports whether any condition or action still needs a device or group.
 export function hasMissingTargetIds(rule) {
   let missing = (rule.actions || []).some(a => a.id == null)
-  walkTree(rule['condition-tree'], node => {
+  walkTree(rule.conditionTree, node => {
     if (isDeviceCondition(node.condition) && node.condition.id == null) missing = true
   })
   return missing
@@ -53,7 +53,7 @@ export function hasMissingTargetIds(rule) {
 export function clearTargetIds(rule) {
   const copy = clone(rule)
   copy.actions = (copy.actions || []).map(a => ({ ...a, id: null }))
-  walkTree(copy['condition-tree'], node => {
+  walkTree(copy.conditionTree, node => {
     if (isDeviceCondition(node.condition)) node.condition.id = null
   })
   return copy
@@ -66,7 +66,7 @@ function toBlueprint(rule) {
     rule: {
       name: rule.name,
       enabled: rule.enabled,
-      'condition-tree': clone(rule['condition-tree']) ?? null,
+      'conditionTree': clone(rule.conditionTree) ?? null,
       actions: (rule.actions || []).map(({ type, id, capability, args }) => ({ type, id, capability, args })),
     },
   }
